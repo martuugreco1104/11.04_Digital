@@ -135,6 +135,13 @@ function updateContactLinks() {
   whatsappBtns.forEach(btn => {
     btn.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   });
+  const rosterWaLink = document.getElementById('roster-wa-link');
+  if (rosterWaLink) {
+    const rosterMsg = lang === 'en'
+      ? 'Hi! I am writing from 11.04 Digital regarding Roster Packs / Partnerships for agencies and academies.'
+      : 'Hola! Te escribo desde 11.04 Digital por los Packs Roster / Convenios para agencias y academias.';
+    rosterWaLink.href = `https://wa.me/${phone}?text=${encodeURIComponent(rosterMsg)}`;
+  }
   if (emailBtn) emailBtn.href = `mailto:martinagreco1104@gmail.com?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
 
   // Dynamic Form Plan selection sync
@@ -252,6 +259,17 @@ document.querySelectorAll('.plan-card .btn-plan').forEach(btn => {
     }
   });
 });
+
+const rosterTrackEl = document.getElementById('roster-wa-link');
+if (rosterTrackEl) {
+  rosterTrackEl.addEventListener('click', () => {
+    if (window.posthog) {
+      window.posthog.capture('roster_pack_cta_clicked', {
+        lang: document.documentElement.classList.contains('lang-en') ? 'en' : 'es'
+      });
+    }
+  });
+}
 
 // Wire up WhatsApp buttons analytics tracking
 document.querySelectorAll('.btn-secondary-wa').forEach(btn => {

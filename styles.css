@@ -1812,6 +1812,40 @@ section { padding: 160px 8% 140px; position: relative; }
   letter-spacing: 0;
   color: #A1A1AA;
 }
+.roster-banner {
+  margin-top: 24px;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 15, 20, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.roster-banner:hover {
+  border-color: rgba(0, 68, 255, 0.6);
+  background: rgba(15, 16, 24, 0.8);
+}
+.roster-wa-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+  color: #A1A1AA;
+}
+.roster-wa-cta {
+  color: #60A5FA;
+  transition: color 0.25s var(--ease);
+}
+.roster-banner:hover .roster-wa-cta {
+  color: #FFFFFF;
+}
 
 /* FORM ACTIONS (SUBMIT + WHATSAPP) */
 .form-actions {
