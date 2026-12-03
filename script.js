@@ -5,17 +5,21 @@
    Bilingual (ES/EN) + All interactions
    ============================================================ */
 
-// ── LOADER ──────────────────────────────────────────────────
+// ── LOADER (INSTANT MOBILE PAINT) ───────────────────────────
 const loader = document.getElementById('loader');
-document.body.style.overflow = 'hidden';
-window.addEventListener('load', () => {
-  setTimeout(() => {
+function dismissLoader() {
+  if (loader && !loader.classList.contains('gone')) {
     loader.classList.add('gone');
-    document.body.style.overflow = '';
-    document.querySelectorAll('#hero .reveal, #hero .reveal-up, #hero .reveal-up-2, #hero .reveal-up-3')
-      .forEach(el => el.classList.add('visible'));
-  }, 1100);
-});
+  }
+  document.body.style.overflow = '';
+  document.querySelectorAll('#hero .reveal, #hero .reveal-up, #hero .reveal-up-2, #hero .reveal-up-3')
+    .forEach(el => el.classList.add('visible'));
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => setTimeout(dismissLoader, 200), { once: true });
+} else {
+  setTimeout(dismissLoader, 200);
+}
 
 // ── SCROLL REVEAL ────────────────────────────────────────────
 const revealObs = new IntersectionObserver((entries) => {
@@ -814,6 +818,59 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// Viewport-triggered showcase autoplay on mobile (zero initial Hero blocking)
+const portfolioSection = document.getElementById('portfolio');
+if (portfolioSection && 'IntersectionObserver' in window) {
+  const showcaseVideoObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        if (window.innerWidth < 768 && !document.querySelector('[data-fan].is-front')) {
+          setFanPhoneActive('alejo', true);
+          activeShowcaseArtist = 'alejo';
+        }
+      } else {
+        pauseOtherFanVideos(null);
+      }
+    });
+  }, { threshold: 0.25 });
+  showcaseVideoObs.observe(portfolioSection);
+}
+
+// ── COMPACT PRICING FAQ ACCORDION ──
+const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+faqItems.forEach(item => {
+  const trigger = item.querySelector('.faq-trigger');
+  const icon = item.querySelector('.faq-icon');
+  if (!trigger) return;
+
+  trigger.addEventListener('click', () => {
+    const isOpen = item.classList.contains('is-open');
+
+    // Close other items for compact mobile readability
+    faqItems.forEach(other => {
+      if (other !== item && other.classList.contains('is-open')) {
+        other.classList.remove('is-open');
+        const otherTrigger = other.querySelector('.faq-trigger');
+        const otherIcon = other.querySelector('.faq-icon');
+        if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
+        if (otherIcon) otherIcon.textContent = '+';
+      }
+    });
+
+    const nextOpen = !isOpen;
+    item.classList.toggle('is-open', nextOpen);
+    trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    if (icon) icon.textContent = nextOpen ? '−' : '+';
+
+    if (window.posthog && nextOpen) {
+      window.posthog.capture('faq_opened', {
+        question: trigger.dataset.faq || 'unknown',
+        lang: document.documentElement.classList.contains('lang-en') ? 'en' : 'es'
+      });
+    }
+  });
+});
+
 // ── CUSTOM SELECT DROPDOWN LOGIC ──
 const selectTrigger = document.getElementById('custom-select-trigger');
 const selectOptions = document.getElementById('custom-select-options');
@@ -934,7 +991,7 @@ if (precisionCursor && (window.matchMedia('(any-pointer: fine)').matches || wind
   let targetX = -100, targetY = -100;
   let currentX = -100, currentY = -100;
   let cursorReady = false;
-  const interactiveSelectors = 'a, button, select, input, textarea, [role="button"], .facc-item, .plan-card, .port-card, .custom-option, .fan-phone, .fan-pill';
+  const interactiveSelectors = 'a, button, select, input, textarea, [role="button"], .facc-item, .workflow-card, .plan-card, .faq-trigger, .port-card, .custom-option, .fan-phone, .fan-pill';
 
   const animateCursor = () => {
     currentX += (targetX - currentX) * 0.28;
